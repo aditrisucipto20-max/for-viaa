@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4a3026">
+  <title>A Little Letter For You</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Parisienne&display=swap');
+
+    :root {
+      --cream: #f7f0e4;
+      --paper: #fffaf1;
+      --tan: #dfc9aa;
+      --brown: #4a3026;
+      --deep: #2d1d19;
+      --rose: #b86f69;
+      --gold: #b99a69;
+      --muted: #8c7566;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--brown);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* Screens & Typography */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .eyebrow {
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1, h2, .serif {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 500;
+    }
+
+    h1 {
+      font-size: clamp(3.1rem, 8vw, 6.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.045em;
+    }
+
+    h2 {
+      font-size: clamp(2.4rem, 5vw, 4.1rem);
+      line-height: 1;
+    }
+
+    .script {
+      font-family: 'Parisienne', cursive;
+      color: var(--rose);
+    }
+
+    .tiny {
+      font-size: 11px;
+      color: #a38e79;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 0;
+      border-radius: 99px;
+      padding: 14px 24px;
+      background: var(--brown);
+      color: #fff8ed;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px #40271e25;
+      transition: 0.25s;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      background: #684638;
+    }
+
+    .btn.light {
+      background: transparent;
+      color: var(--brown);
+      border: 1px solid #8b6d55;
+    }
+
+    /* Page 1: Envelope Intro */
+    #page1 {
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 44%, #fffaf1 0, #f4e8d5 55%, #e8d4b8 100%);
+      text-align: center;
+    }
+
+    .intro {
+      z-index: 2;
+      padding: 30px 20px;
+      max-width: 700px;
+    }
+
+    .intro h1 {
+      margin: 20px 0 14px;
+    }
+
+    .intro p {
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .envelope-wrap {
+      width: min(390px, 82vw);
+      height: 255px;
+      margin: 75px auto 30px;
+      position: relative;
+      perspective: 1000px;
+      filter: drop-shadow(0 22px 25px #4a30262a);
+      cursor: pointer;
+    }
+
+    .envelope {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #e7d8bc, #cbb797);
+      border-radius: 5px;
+      overflow: visible;
+    }
+
+    /* Saku depan amplop */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .envelope-pocket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(32deg, #e4d3b6 49.5%, #f4e8d2 50%, transparent 50.7%),
+        linear-gradient(-32deg, #dfcdb0 49.5%, #f4e8d2 50%, transparent 50.7%);
+    }
+
+    .flap {
+      position: absolute;
+      inset: 0;
+      background: #e9dbc2;
+      clip-path: polygon(0 0, 100% 0, 50% 70%);
+      transform-origin: top;
+      transition: transform 0.85s ease;
+      z-index: 5;
+      filter: drop-shadow(0 3px 2px #9d8667);
+    }
+
+    .seal {
+      position: absolute;
+      z-index: 6;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #bd5d52, #8d302d 70%);
+      color: #f8dfc5;
+      display: grid;
+      place-items: center;
+      left: calc(50% - 31px);
+      top: 47%;
+      font-family: serif;
+      font-size: 27px;
+      box-shadow: 0 3px 8px #54241f55;
+      transition: 0.45s;
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope.open .seal {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    /* Kertas Surat di dalam Amplop */
+    .letter-peek {
+      position: absolute;
+      z-index: 3;
+      left: 7%;
+      right: 7%;
+      top: 12%;
+      height: 82%;
+      background: #fffdf7;
+      border: 1px solid #eadcc6;
+      border-radius: 3px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, box-shadow 0.8s ease;
+      box-shadow: 0 4px 15px #593e2822;
+    }
+
+    .letter-peek .letter-script {
+      font-family: 'Parisienne', cursive;
+      font-size: 28px;
+      color: var(--rose);
+      margin-bottom: 6px;
+    }
+
+    .letter-peek .letter-lines {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--brown);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.6s ease 0.55s, transform 0.6s ease 0.55s;
+    }
+
+    .envelope.open .letter-peek {
+      transform: translateY(-135px);
+      box-shadow: 0 18px 35px #3d261835;
+    }
+
+    .envelope.open .letter-peek .letter-lines {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bunga Jumbo Berterbangan & Berputar Penuh Menutupi Layar */
+    .petal-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .petal-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform, opacity;
+      animation: bloomCover var(--dur, 4.2s) cubic-bezier(0.16, 0.88, 0.3, 1) var(--delay, 0s) forwards;
+    }
+
+    .petal-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 18px 28px rgba(45, 29, 25, 0.32));
+      will-change: transform;
+      animation: fullSpin var(--spin-dur, 2.8s) linear infinite;
+    }
+
+    @keyframes bloomCover {
+      0% {
+        transform: translate3d(var(--start-x), var(--start-y), 0) scale(0.05);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      45% {
+        transform: translate3d(var(--mid-x), var(--mid-y), 0) scale(1.15);
+        opacity: 1;
+      }
+      78% {
+        transform: translate3d(var(--end-x), var(--end-y), 0) scale(1.3);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--end-x), calc(var(--end-y) - 16vh), 0) scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fullSpin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(var(--spin-deg, 360deg));
+      }
+    }
+
+    /* Page 2: Song & Chat Thread */
+    #page2 {
+      background: linear-gradient(130deg, #f8f0e3, #eee0ca);
+      padding: 28px 4vw 40px;
+      display: none;
+      flex-direction: column;
+    }
+
+    #page2.active {
+      display: flex;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 1300px;
+      margin: 0 auto 20px;
+    }
+
+    .brand {
+      font-family: 'Parisienne', cursive;
+      font-size: 26px;
+    }
+
+    .music-toggle {
+      border: 1px solid #bda88c;
+      border-radius: 99px;
+      background: #fff8efaa;
+      padding: 10px 16px;
+      color: var(--brown);
+      font-size: 0.72rem;
+    }
+
+    .song-layout {
+      width: 100%;
+      max-width: 1300px;
+      margin: 0 auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 35px;
+      align-items: stretch;
+    }
+
+    /* Menu lagu diposisikan di samping kiri bawah */
+    .song-rail {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: sticky;
+      bottom: 24px;
+      align-self: end;
+      padding-bottom: 12px;
+      min-width: 0;
+    }
+
+    .song-rail .eyebrow {
+      margin-bottom: 12px;
+    }
+
+    .song-choice {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid #d7c4a9;
+      border-radius: 12px;
+      background: #fffaf2cc;
+      padding: 15px 16px;
+      color: var(--brown);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      box-shadow: 0 8px 20px #4a302612;
+      transition: 0.25s;
+    }
+
+    .song-choice span {
+      display: block;
+      font: 10px 'DM Sans', sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .song-choice:hover,
+    .song-choice.active {
+      border-color: var(--rose);
+      color: var(--rose);
+      transform: translateY(-2px);
+      background: #fffaf2;
+    }
+
+    .rail-note {
+      font: italic 13px/1.7 'Cormorant Garamond', serif;
+      color: #a38c77;
+      border-left: 1px solid #cbb79b;
+      padding: 8px 0 8px 13px;
+      margin-top: 16px;
+    }
+
+    .content-area {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .cassette-home {
+      min-height: 72vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .song-heading {
+      text-align: center;
+      margin: 5px 0 22px;
+    }
+
+    .song-heading h2 {
+      margin: 10px 0;
+    }
+
+    /* Kaset Diperbesar */
+    .cassette-stage {
+      background: var(--brown);
+      border-radius: 12px;
+      padding: 36px 28px 26px;
+      width: min(760px, 100%);
+      margin: 12px auto 24px;
+      text-align: center;
+      box-shadow: 0 24px 55px #3b241d28;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cassette-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0, #89634c55, transparent 60%);
+      pointer-events: none;
+    }
+
+    .cassette {
+      width: min(560px, 95%);
+      height: 250px;
+      object-fit: contain;
+      position: relative;
+      filter: drop-shadow(0 14px 14px #1e120e66);
+      transition: transform 0.4s ease;
+    }
+
+    .cassette-stage:hover .cassette {
+      transform: scale(1.03);
+    }
+
+    .quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 25px;
+      color: #f5e8d6;
+      line-height: 1.35;
+      max-width: 520px;
+      margin: 10px auto 0;
+      position: relative;
+    }
+
+    .cassette-hint {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #8c7566;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    /* Chat Thread */
+    .chat-thread {
+      display: none;
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      background: #f5ecdf;
+      border: 1px solid #e3d4bf;
+      box-shadow: 0 18px 48px #4a302610;
+      min-height: 74vh;
+      flex-direction: column;
+    }
+
+    .chat-thread.open {
+      display: flex;
+      animation: chatIn 0.45s ease both;
+    }
+
+    @keyframes chatIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .chat-topline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #4a3026;
+      color: #fff5e8;
+      padding: 15px 19px;
+    }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #d7bda0;
+      color: #593c30;
+      font-size: 19px;
+    }
+
+    .chat-topline strong {
+      display: block;
+      font: 22px 'Cormorant Garamond', serif;
+    }
+
+    .chat-topline small {
+      display: block;
+      font-size: 10px;
+      color: #e1cdb7;
+      letter-spacing: 0.08em;
+    }
+
+    .chat-online {
+      margin-left: auto;
+      font-size: 10px;
+      color: #d5b995;
+    }
+
+    .chat-scroll {
+      padding: 24px clamp(14px, 4vw, 38px);
+      max-height: calc(100vh - 210px);
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+
+    .chat-date {
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #a48c75;
+      margin: 0 0 22px;
+    }
+
+    .chat-bubble {
+      max-width: 88%;
+      padding: 17px 18px;
+      border-radius: 3px 16px 16px 16px;
+      background: #fffaf2;
+      box-shadow: 0 5px 18px #5038290c;
+      margin: 0 0 18px;
+      color: #594235;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    /* Animasi muncul bertahap saat chat dibuka */
+    .chat-thread.open .chat-bubble {
+      animation: bubblePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .chat-thread.open .chat-bubble:nth-of-type(1) { animation-delay: 0.15s; }
+    .chat-thread.open .chat-bubble:nth-of-type(2) { animation-delay: 0.45s; }
+    .chat-thread.open .chat-bubble:nth-of-type(3) { animation-delay: 0.75s; }
+    .chat-thread.open .chat-bubble:nth-of-type(4) { animation-delay: 1.05s; }
+    .chat-thread.open .chat-bubble:nth-of-type(5) { animation-delay: 1.35s; }
+
+    @keyframes bubblePop {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .chat-bubble p {
+      font-size: 13px;
+      line-height: 1.8;
+      color: #806b5b;
+      margin: 9px 0;
+    }
+
+    .bubble-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #b17d6c;
+      font-weight: 700;
+    }
+
+    .video-wrap {
+      aspect-ratio: 16 / 9;
+      background: #211713;
+      overflow: hidden;
+      margin-top: 13px;
+      border-radius: 6px;
+    }
+
+    .video-wrap iframe,
+    .video-wrap #ytPlayer {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .yt-fallback-bar {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buket Portrait Gede & Tinggi */
+    .bouquet-panel {
+      background: linear-gradient(155deg, #4b3026, #2d1d19);
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 3 / 4;
+      min-height: 440px;
+      display: grid;
+      place-items: center;
+      padding: 24px 18px;
+      overflow: hidden;
+      margin: 14px auto 12px;
+      border-radius: 10px;
+      box-shadow: 0 14px 30px #2d1d1925;
+    }
+
+    .bouquet-panel img {
+      width: 100%;
+      height: 100%;
+      max-height: 430px;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 16px #120b09bb);
+      transition: transform 0.5s ease;
+    }
+
+    .bouquet-panel:hover img {
+      transform: scale(1.04);
+    }
+
+    .caption-text {
+      font: italic 19px 'Cormorant Garamond', serif !important;
+      text-align: center;
+    }
+
+    /* Spotify Langsung Embed */
+    .spotify-message {
+      background: #eee4d5;
+    }
+
+    .spotify-title {
+      display: block;
+      font: 25px 'Cormorant Garamond', serif;
+      margin-top: 6px;
+    }
+
+    .spotify-embed-wrap {
+      margin: 12px 0 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px #2d1d1918;
+    }
+
+    .spotify-embed-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 352px;
+      border: 0;
+      border-radius: 12px;
+    }
+
+    .spotify-link {
+      display: inline-block;
+      margin-top: 6px;
+      color: #fff;
+      background: #1db954;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .spotify-link:hover {
+      background: #1aa34a;
+    }
+
+    .yt-link {
+      background: #8d302d;
+      margin-top: 0;
+      padding: 8px 15px;
+    }
+
+    .yt-link:hover {
+      background: #702320;
+    }
+
+    .subhead {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 29px;
+      margin: 10px 0;
+    }
+
+    .chat-bubble.outgoing {
+      margin-left: auto;
+      background: #ead9c5;
+      border-radius: 16px 3px 16px 16px;
+      max-width: 92%;
+    }
+
+    .reply-prompt label {
+      display: block;
+      font-size: 12px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+      color: #725846;
+    }
+
+    .chat-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-top: 1px solid #dfcfb9;
+      background: #fff9f0;
+    }
+
+    .chat-footer span {
+      font: italic 16px 'Cormorant Garamond', serif;
+      color: #a18770;
+    }
+
+    .chat-footer .btn {
+      padding: 11px 20px;
+    }
+
+    /* Forms & Inputs */
+    .field label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #927b67;
+      margin-bottom: 9px;
+    }
+
+    textarea, input {
+      width: 100%;
+      border: 1px solid #d9c8b0;
+      background: #fffdf8;
+      padding: 14px 15px;
+      color: var(--brown);
+      outline: none;
+      border-radius: 3px;
+    }
+
+    textarea:focus, input:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px #b86f6915;
+    }
+
+    textarea {
+      min-height: 125px;
+      resize: vertical;
+    }
+
+    /* Page 3: Invitation */
+    #page3 {
+      background: #493027;
+      color: #fff6e9;
+      padding: 55px 5vw;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .invite-wrap {
+      width: min(1050px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      gap: 50px;
+      align-items: center;
+    }
+
+    .invite-copy h2 {
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      margin: 16px 0;
+    }
+
+    .invite-copy p {
+      color: #e0cdb6;
+      line-height: 1.9;
+      max-width: 490px;
+    }
+
+    .flower-collage {
+      height: 290px;
+      position: relative;
+      margin-top: 20px;
+    }
+
+    .flower-collage img {
+      position: absolute;
+      width: 180px;
+      filter: drop-shadow(0 10px 10px #1b100d55);
+      animation: sway 5s ease-in-out infinite;
+    }
+
+    .flower-collage img:nth-child(1) { left: 4%; top: 25px; }
+    .flower-collage img:nth-child(2) { left: 34%; top: 0; animation-delay: -1s; }
+    .flower-collage img:nth-child(3) { left: 60%; top: 65px; animation-delay: -2s; }
+    .flower-collage img:nth-child(4) { left: 25%; top: 120px; width: 150px; animation-delay: -3s; }
+
+    @keyframes sway {
+      50% {
+        transform: rotate(7deg) translateY(-7px);
+      }
+    }
+
+    .invite-card {
+      background: #fff9ef;
+      color: var(--brown);
+      padding: clamp(24px, 4vw, 42px);
+      box-shadow: 0 25px 60px #170d0b44;
+    }
+
+    .invite-card h3 {
+      font: 34px 'Cormorant Garamond', serif;
+      margin-bottom: 8px;
+    }
+
+    .invite-card > p {
+      font-size: 13px;
+      color: #927b67;
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    .field {
+      margin: 17px 0;
+    }
+
+    .field textarea {
+      min-height: 85px;
+    }
+
+    .invite-card .btn {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    /* Page 4: Review & Send */
+    #page4 {
+      background: #f6eee1;
+      padding: 55px 5vw;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .review {
+      width: min(820px, 100%);
+      background: #fffaf1;
+      padding: clamp(25px, 5vw, 55px);
+      box-shadow: 0 20px 60px #4a302614;
+    }
+
+    .review h2 {
+      margin: 12px 0;
+    }
+
+    .review > p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .review .field {
+      margin: 22px 0;
+    }
+
+    .review-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    /* Hidden Music Host */
+    #musicHost {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      left: -10px;
+      bottom: -10px;
+      opacity: 0.01;
+      pointer-events: none;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 760px) {
+      #page2 {
+        padding: 22px 18px 35px;
+      }
+
+      .topbar {
+        margin-bottom: 18px;
+      }
+
+      .song-layout {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .song-rail {
+        order: 2;
+        position: static;
+        align-self: stretch;
+        padding: 12px 0 0;
+      }
+
+      .song-rail .eyebrow,
+      .rail-note {
+        display: none;
+      }
+
+      .content-area {
+        order: 1;
+      }
+
+      .cassette-home {
+        min-height: 55vh;
+      }
+
+      .cassette {
+        height: 195px;
+      }
+
+      .bouquet-panel {
+        min-height: 360px;
+        max-width: 100%;
+      }
+
+      .bouquet-panel img {
+        max-height: 350px;
+      }
+
+      .chat-thread {
+        min-height: 70vh;
+      }
+
+      .chat-scroll {
+        max-height: calc(100vh - 240px);
+      }
+
+      .chat-bubble {
+        max-width: 96%;
+      }
+
+      .invite-wrap {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .invite-copy {
+        text-align: center;
+      }
+
+      .invite-copy p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .flower-collage {
+        height: 220px;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+
+      .flower-collage img {
+        width: 140px;
+      }
+
+      .flower-collage img:nth-child(4) {
+        width: 120px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+   <!-- Layer khusus bunga jumbo berterbangan memenuhi layar -->
+  <div id="petalLayer" class="petal-layer" aria-hidden="true"></div>
+
+  <!-- Page 1: Envelope -->
+  <section id="page1" class="screen active">
+    <div class="intro">
+      <div class="eyebrow">a little something, just for you</div>
+      <h1>Dear, <span class="script">Viaa.</span></h1>
+      <p>ada sesuatu yang ingin kusampaikan. pelan-pelan aja, buka surat kecil ini ya.</p>
+      
+      <div class="envelope-wrap" id="envelopeBtn" role="button" tabindex="0" aria-label="Buka amplop">
+        <div class="envelope" id="envelope">
+          <div class="letter-peek">
+            <div class="letter-script">for someone special</div>
+            <div class="letter-lines">
+              Ada sepenggal lagu, sebuket bunga, dan kata-kata yang selama ini ingin kusampaikan padamu...
+            </div>
+          </div>
+          <div class="envelope-pocket"></div>
+          <div class="flap"></div>
+          <div class="seal">♡</div>
+        </div>
+      </div>
+
+      <button class="btn" id="openLetter">Buka suratnya</button>
+      <div class="tiny" style="margin-top: 16px;">
+        Musik mencoba diputar sejak halaman dibuka. Jika browser memblokirnya, sentuh layar sekali untuk menyalakan musik. ♫
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 2: Song & Chat -->
+  <section id="page2" class="screen">
+    <div class="topbar">
+      <div class="brand">a letter in bloom</div>
+      <button class="music-toggle" id="musicToggle">♫ Musik: nyalakan</button>
+    </div>
+
+    <div class="song-layout">
+      <!-- Samping Kiri Bawah -->
+      <aside class="song-rail">
+        <div class="eyebrow">your playlist</div>
+        <button class="song-choice" id="openSongChat">
+          <span>01 — tap to open</span>♫ Song for you
+        </button>
+        <div class="rail-note">a song, a bouquet<br>and a letter for you</div>
+      </aside>
+
+      <main class="content-area">
+        <div class="cassette-home" id="cassetteHome">
+          <div class="song-heading" id="songTop">
+            <div class="eyebrow">a melody with a message</div>
+            <h2>Song <span class="script">for you</span></h2>
+            <p style="color: #8c7566;">sebuah lagu kecil, untuk seseorang yang istimewa.</p>
+          </div>
+          <div class="cassette-stage">
+            <img class="cassette" src="assets/cassette.webp" alt="Kaset klasik">
+            <p class="quote">“Some feelings are better delivered softly, like a song and a letter.”</p>
+          </div>
+          <div class="cassette-hint">
+            Klik <strong>♫ Song for you</strong> di samping kiri bawah untuk langsung memutar lagu &amp; melihat buketnya.
+          </div>
+        </div>
+
+        <div class="chat-thread" id="chatThread" aria-live="polite">
+          <div class="chat-topline">
+            <span class="chat-avatar">♡</span>
+            <div>
+              <strong>Song for you</strong>
+              <small>one little message for you</small>
+            </div>
+            <span class="chat-online">● a letter</span>
+          </div>
+
+          <div class="chat-scroll" id="chatScroll">
+            <div class="chat-date">a little note for today</div>
+
+            <div class="chat-bubble incoming">
+              <span class="bubble-label">a song — now playing</span>
+              <p>ada lagu yang rasanya lebih mudah menyampaikan hal-hal yang sulit diucapkan. coba dengarin sebentar, ya.</p>
+              <div class="video-wrap">
+                <div id="ytPlayer"></div>
+              </div>
+              <div class="yt-fallback-bar">
+                <span class="tiny">Jika video tidak muncul, putar langsung di YouTube:</span>
+                <a class="spotify-link yt-link" href="https://www.youtube.com/watch?v=joKMsvaR9gQ&list=RDjoKMsvaR9gQ&start_radio=1" target="_blank" rel="noopener">Tonton di YouTube ↗</a>
+              </div>
+            </div>
+
+            <div class="chat-bubble incoming bouquet-message">
+              <span class="bubble-label">a little flower for you</span>
+              <div class="bouquet-panel">
+                <img src="assets/bouquet.webp" alt="Buket bunga berwarna-warni">
+              </div>
+              <p class="caption-text">kalo bisa, aku ingin memberikan bunga indah ini secara langsung.</p>
+            </div>
+
+            <div class="chat-bubble incoming spotify-message">
+              <span class="bubble-label">listen on spotify</span>
+              <strong class="spotify-title">A playlist, on repeat.</strong>
+              <p>Putar langsung dari Spotify di bawah ini, atau buka di aplikasi Spotify:</p>
+              <div class="spotify-embed-wrap">
+                <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/14dOfTNru1dlfEvOjKBO3y?utm_source=generator&si=156fb072f286428d" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+              </div>
+              <a class="spotify-link" href="https://open.spotify.com/playlist/14dOfTNru1dlfEvOjKBO3y" target="_blank" rel="noopener">Buka di Aplikasi Spotify ↗</a>
+            </div>
+
+            <div class="chat-bubble incoming apology-message">
+              <span class="bubble-label">from my heart</span>
+              <h3 class="subhead">ada yang ingin kusampaikan.</h3>
+              <p>aku minta maaf yaa untuk semua hal yang pernah membuatmu kecewa, marah, atau merasa tidak dihargai bahkan seakan sia-sia. aku sadar ko kalo kata maaf itu ga bakalan otomatis memperbaiki semuanya. tapi, aku disini ga memaksa kamu untuk langsung memaafkan semua hal yang telah terjadi, aku cuma ingin jujur, mengakui kesalahanku, dan berusaha menjadi pribadi yang lebih baik kedepannya. thank you udah mau meluangkan waktu untuk baca ini.</p>
+            </div>
+
+            <div class="chat-bubble outgoing reply-prompt">
+              <label for="replyText">Kalo kamu berkenan menjawab, tulis aja yaa:</label>
+              <textarea id="replyText" placeholder="tulis apa pun yang ingin kamu sampaikan. ga usah buru-buru..."></textarea>
+            </div>
+          </div>
+
+          <div class="chat-footer">
+            <span>take your time ♡</span>
+            <button class="btn" id="toInvite">Lanjut →</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- Page 3: Invitation -->
+  <section id="page3" class="screen">
+    <div class="invite-wrap">
+      <div class="invite-copy">
+        <div class="eyebrow">one more little question</div>
+        <h2>Can we have a <span class="script">talk?</span></h2>
+        <p>kalo kamu nyaman dan bersedia, aku ingin ngobrol bareng berdua. bisa sekadar duduk, minum sesuatu, dan saling mendengarkan tanpa terburu-buru. kamu boleh pilih tempat yang menurutmu paling nyaman.</p>
+        <div class="flower-collage">
+          <img src="assets/flower_blush.webp" alt="">
+          <img src="assets/flower_purple.webp" alt="">
+          <img src="assets/flower_yellow.webp" alt="">
+          <img src="assets/flower_blue.webp" alt="">
+        </div>
+      </div>
+
+      <div class="invite-card">
+        <div class="eyebrow">an invitation, not a pressure</div>
+        <h3>Where would you feel comfortable?</h3>
+        <p>isi rekomendasi tempat atau suasana yang kamu suka. kalo belum tau, gapapa kita bisa diskusi tempat bareng.</p>
+
+        <div class="field">
+          <label for="place">Tempat / rekomendasi tempat</label>
+          <input id="place" placeholder="contoh: cafe yang tenang, taman, ...">
+        </div>
+        <div class="field">
+          <label for="when">Waktu yang nyaman</label>
+          <input id="when" placeholder="contoh: akhir pekan sore / belum tau">
+        </div>
+        <div class="field">
+          <label for="vibe">Suasana ngobrol yang kamu inginkan</label>
+          <input id="vibe" placeholder="contoh: santai, outdoor, tidak ramai">
+        </div>
+        <div class="field">
+          <label for="extra">Pesan tambahan (opsional)</label>
+          <textarea id="extra" placeholder="ada hal lain yang ingin kamu sampaikan?"></textarea>
+        </div>
+
+        <button class="btn" id="toReview">Lihat & rapikan jawaban →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 4: Review -->
+  <section id="page4" class="screen">
+    <div class="review">
+      <div class="eyebrow">the last page — your words matter</div>
+      <h2>Before we <span class="script">send.</span></h2>
+      <p>periksa dan ubah jawabanmu dulu. ga ada yang dikirim sebelum kamu menekan tombol whatsApp.</p>
+
+      <div class="field">
+        <label for="finalReply">Jawaban untuk surat di halaman 2</label>
+        <textarea id="finalReply"></textarea>
+      </div>
+      <div class="field">
+        <label for="finalPlace">Rekomendasi tempat</label>
+        <input id="finalPlace">
+      </div>
+      <div class="field">
+        <label for="finalWhen">Waktu yang nyaman</label>
+        <input id="finalWhen">
+      </div>
+      <div class="field">
+        <label for="finalVibe">Suasana yang diinginkan</label>
+        <input id="finalVibe">
+      </div>
+      <div class="field">
+        <label for="finalExtra">Pesan tambahan</label>
+        <textarea id="finalExtra"></textarea>
+      </div>
+
+      <div class="review-actions">
+        <button class="btn light" id="backInvite">← Kembali</button>
+        <button class="btn" id="sendWhatsApp">Kirim lewat WhatsApp ↗</button>
+      </div>
+
+      <p class="tiny" style="margin-top: 22px;">
+        Pesan akan dibuka di WhatsApp ke nomor tujuan yang sudah disiapkan. Kamu tetap bisa mengeditnya sebelum mengirim.
+      </p>
+    </div>
+  </section>
+
+  <div id="musicHost" aria-hidden="true"></div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const YT_VIDEO_ID = 'joKMsvaR9gQ';
+
+    function showPage(n) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $('page' + n).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Background Music Controls
+    let musicOn = false;
+
+    function startMusic(forceReload = false) {
+      if (musicOn && !forceReload) return;
+      musicOn = true;
+      $('musicHost').innerHTML = `
+        <iframe width="1" height="1"
+          src="https://www.youtube.com/embed/${YT_VIDEO_ID}?autoplay=1&loop=1&playlist=${YT_VIDEO_ID}&controls=0&playsinline=1"
+          allow="autoplay; encrypted-media"
+          title="Background music">
+        </iframe>`;
+      $('musicToggle').textContent = '♫ Musik: aktif';
+    }
+
+    function stopMusic() {
+      $('musicHost').innerHTML = '';
+      musicOn = false;
+      $('musicToggle').textContent = '♫ Musik: nyalakan';
+    }
+
+    function toggleMusic() {
+      if (!musicOn) {
+        startMusic();
+      } else {
+        stopMusic();
+      }
+    }
+
+    // Autoplay & User Gesture Fallback
+    window.addEventListener('load', () => {
+      startMusic();
+      const retryAfterGesture = () => {
+        startMusic(true);
+        window.removeEventListener('pointerdown', retryAfterGesture);
+        window.removeEventListener('keydown', retryAfterGesture);
+      };
+      window.addEventListener('pointerdown', retryAfterGesture, { once: true });
+      window.addEventListener('keydown', retryAfterGesture, { once: true });
+    });
+
+    // YouTube Player API untuk pemutaran langsung saat tombol lagu diklik
+    let ytPlayer = null;
+    let ytReady = false;
+    let pendingPlay = false;
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('ytPlayer', {
+        videoId: YT_VIDEO_ID,
+        width: '100%',
+        height: '100%',
+        playerVars: {
+          rel: 0,
+          playsinline: 1,
+          modestbranding: 1
+        },
+        events: {
+          onReady: function () {
+            ytReady = true;
+            if (pendingPlay) {
+              ytPlayer.playVideo();
+              pendingPlay = false;
+            }
+          }
+        }
+      });
+    };
+
+    // Bunga-Bunga Jumbo Berputar Menutupi Seluruh Layar
+    function makePetals() {
+      const layer = $('petalLayer');
+      const imgs = [
+        'flower_blush.webp',
+        'flower_purple.webp',
+        'flower_yellow.webp',
+        'flower_red.webp',
+        'flower_blue.webp',
+        'flower_pink.webp'
+      ];
+
+      const rect = $('envelopeBtn').getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height * 0.45;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isMobile = vw < 640;
+
+      const cols = isMobile ? 4 : 5;
+      const rows = isMobile ? 5 : 4;
+      const gridTotal = cols * rows;
+      const total = gridTotal + 18;
+
+      for (let i = 0; i < total; i++) {
+        const wrap = document.createElement('div');
+        wrap.className = 'petal-wrap';
+
+        const img = document.createElement('img');
+        img.className = 'petal-img';
+        img.src = 'assets/' + imgs[i % imgs.length];
+
+        const minSize = isMobile ? 180 : 260;
+        const maxAdd = isMobile ? 130 : 200;
+        const size = minSize + Math.random() * maxAdd;
+
+        let targetX, targetY;
+        if (i < gridTotal) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          targetX = ((col + Math.random() * 0.85) / cols) * vw - size * 0.45;
+          targetY = ((row + Math.random() * 0.85) / rows) * vh - size * 0.45;
+        } else {
+          targetX = Math.random() * vw - size * 0.45;
+          targetY = Math.random() * vh - size * 0.45;
+        }
+
+        const startX = centerX - size * 0.5 + (Math.random() - 0.5) * 60;
+        const startY = centerY - size * 0.5 + (Math.random() - 0.5) * 30;
+        const midX = startX + (targetX - startX) * 0.72 + (Math.random() - 0.5) * 70;
+        const midY = startY + (targetY - startY) * 0.72 - 30;
+
+        const duration = 3.6 + Math.random() * 1.6;
+        const delay = Math.random() * 0.5;
+        const spinDur = 1.8 + Math.random() * 1.8;
+        const spinDeg = Math.random() > 0.5 ? '360deg' : '-360deg';
+
+        wrap.style.width = size + 'px';
+        wrap.style.setProperty('--start-x', startX + 'px');
+        wrap.style.setProperty('--start-y', startY + 'px');
+        wrap.style.setProperty('--mid-x', midX + 'px');
+        wrap.style.setProperty('--mid-y', midY + 'px');
+        wrap.style.setProperty('--end-x', targetX + 'px');
+        wrap.style.setProperty('--end-y', targetY + 'px');
+        wrap.style.setProperty('--dur', duration + 's');
+        wrap.style.setProperty('--delay', delay + 's');
+        img.style.setProperty('--spin-dur', spinDur + 's');
+        img.style.setProperty('--spin-deg', spinDeg);
+
+        wrap.appendChild(img);
+        layer.appendChild(wrap);
+
+        setTimeout(() => wrap.remove(), (duration + delay + 0.3) * 1000);
+      }
+    }
+
+    let envelopeOpened = false;
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      $('envelope').classList.add('open');
+      startMusic();
+
+      setTimeout(makePetals, 140);
+
+      setTimeout(() => {
+        showPage(2);
+      }, 2100);
+    }
+
+    // Event Listeners
+    $('openLetter').addEventListener('click', openEnvelope);
+    $('envelopeBtn').addEventListener('click', openEnvelope);
+    $('envelopeBtn').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    $('musicToggle').addEventListener('click', toggleMusic);
+
+    // Klik lagu di samping kiri bawah: langsung putar video via YouTube API
+    $('openSongChat').addEventListener('click', () => {
+      $('cassetteHome').style.display = 'none';
+      $('chatThread').classList.add('open');
+      $('openSongChat').classList.add('active');
+
+      stopMusic();
+
+      if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+        ytPlayer.playVideo();
+      } else {
+        pendingPlay = true;
+      }
+
+      $('chatScroll').scrollTop = 0;
+    });
+
+    $('toInvite').addEventListener('click', () => {
+      $('finalReply').value = $('replyText').value;
+      showPage(3);
+    });
+
+    $('toReview').addEventListener('click', () => {
+      $('finalPlace').value = $('place').value;
+      $('finalWhen').value = $('when').value;
+      $('finalVibe').value = $('vibe').value;
+      $('finalExtra').value = $('extra').value;
+      $('finalReply').value = $('replyText').value;
+      showPage(4);
+    });
+
+    $('backInvite').addEventListener('click', () => {
+      $('replyText').value = $('finalReply').value;
+      $('place').value = $('finalPlace').value;
+      $('when').value = $('finalWhen').value;
+      $('vibe').value = $('finalVibe').value;
+      $('extra').value = $('finalExtra').value;
+      showPage(3);
+    });
+
+    $('sendWhatsApp').addEventListener('click', () => {
+      const msg = [
+        'Hai, ini jawabanku untuk suratmu 🤎',
+        '',
+        'Jawabanku:',
+        $('finalReply').value || '-',
+        '',
+        'Tempat rekomendasi:',
+        $('finalPlace').value || '-',
+        '',
+        'Waktu:',
+        $('finalWhen').value || '-',
+        '',
+        'Suasana:',
+        $('finalVibe').value || '-',
+        '',
+        'Pesan tambahan:',
+        $('finalExtra').value || '-'
+      ].join('\n');
+
+      window.open('https://wa.me/6283808070809?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
