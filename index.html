@@ -19,7 +19,7 @@
       --muted: #8c7566;
     }
 
-    * {
+- {
       box-sizing: border-box;
     }
 
@@ -1040,7 +1040,7 @@
 </head>
 <body>
 
-  <!-- Layer khusus bunga jumbo berterbangan memenuhi layar -->
+   <!-- Layer khusus bunga jumbo berterbangan memenuhi layar -->
   <div id="petalLayer" class="petal-layer" aria-hidden="true"></div>
 
   <!-- Page 1: Envelope -->
@@ -1065,6 +1065,9 @@
       </div>
 
       <button class="btn" id="openLetter">Buka suratnya</button>
+      <div class="tiny" style="margin-top: 16px;">
+        Musik mencoba diputar sejak halaman dibuka. Jika browser memblokirnya, sentuh layar sekali untuk menyalakan musik. ♫
+      </div>
     </div>
   </section>
 
@@ -1259,7 +1262,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Background Music Controls (Manual Only)
+    // Background Music Controls
     let musicOn = false;
 
     function startMusic(forceReload = false) {
@@ -1287,6 +1290,18 @@
         stopMusic();
       }
     }
+
+    // Autoplay & User Gesture Fallback
+    window.addEventListener('load', () => {
+      startMusic();
+      const retryAfterGesture = () => {
+        startMusic(true);
+        window.removeEventListener('pointerdown', retryAfterGesture);
+        window.removeEventListener('keydown', retryAfterGesture);
+      };
+      window.addEventListener('pointerdown', retryAfterGesture, { once: true });
+      window.addEventListener('keydown', retryAfterGesture, { once: true });
+    });
 
     // YouTube Player API untuk pemutaran langsung saat tombol lagu diklik
     let ytPlayer = null;
@@ -1396,6 +1411,7 @@
       if (envelopeOpened) return;
       envelopeOpened = true;
       $('envelope').classList.add('open');
+      startMusic();
 
       setTimeout(makePetals, 140);
 
@@ -1481,3 +1497,5 @@
   </script>
 </body>
 </html>
+
+hilangkan musik yang muter sendiri
